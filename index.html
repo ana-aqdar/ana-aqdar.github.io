@@ -593,6 +593,7 @@ function sit(i){const s=SIT[i];
 
 function weekNow(){return Math.min(3,Math.floor((new Date().getDate()-1)/7))}
 function monthState(k,B){k.month=k.month||{};return k.month[B.key]||[false,false,false,false]}
+function monthInfo(k){const B=bridgeNow(),st=monthState(k,B),n=st.filter(Boolean).length;const medals=Object.entries(k.month||{}).filter(([,v])=>v.every(Boolean)).map(([key])=>MONTHS[+key.split('-')[1]]+' '+ar(key.split('-')[0]));return{B,n,medals}}
 function monthLine(k){const B=bridgeNow(),st=monthState(k,B),n=st.filter(Boolean).length;return n===4?'حصل '+esc(k.name)+' على وسام هذا الشهر!':'أنجزتما '+ar(n)+' من ٤ مراحل.'}
 function vBridge(){
   const B=bridgeNow(),k=kid(),st=monthState(k,B),wk=weekNow(),done=st.filter(Boolean).length,full=done===4;
@@ -631,6 +632,7 @@ function vCard(){
     <div class="stat sc"><b>${ar(stars(k))}</b><small>تحديًا أنجزه</small></div>
   </div>
   <div class="note">تقدّم ${esc(k.name)} مستوى أو أكثر في <b>${ar(new Set(k.log.map(x=>x.s)).size)}</b> مهارة منذ بداية المتابعة.</div>
+  ${(()=>{const M=monthInfo(k);return `<section class="panel"><span class="eyebrow">مهارة شهر ${M.B.month}</span><h3>${M.B.skill}</h3><div class="meter" style="height:10px;--wc:var(--blue)"><i style="width:${M.n*25}%"></i></div><p class="sub">${M.n===4?`أتقنها ${esc(k.name)} وحصل على وسام الشهر.`:`أنجز ${ar(M.n)} من ٤ مراحل.`}</p>${M.medals.length?`<div class="taglist">${M.medals.map(m=>`<span class="tag" style="background:#F6C343;color:#1D2D5C;font-weight:700">وسام ${m}</span>`).join("")}</div>`:`<p class="empty">لم يحصل على وسام شهر بعد.</p>`}<div class="row"><button class="btn sm ghost" data-go="bridge">افتحي مهارة الشهر</button></div></section>`})()}
   <section class="panel"><h3>التقدم في كل عالم</h3>${W.map((w,i)=>{const s=worldStats(k,i);return `<div class="wbar" style="--wc:${w.c}"><span>${esc(w.n)}</span><div class="meter"><i style="width:${s.pct}%"></i></div><em>${ar(s.pct)}٪</em></div>`}).join('')}</section>
   ${grp('أتقنها','var(--mint)',by[4])}${grp('يتدرب عليها','var(--blue)',[...by[3],...by[2]])}${grp('تحتاج دعمًا إضافيًا','var(--coral)',by[1])}
   <section class="panel" style="background:color-mix(in srgb,var(--yellow) 16%,var(--surface))"><h3>تقرير ${esc(k.name)}</h3><p class="sub">تقرير مختصر بصيغة PDF فيه مستوى طفلك في كل مهارة وتقدمه في العوالم والتحديات والشارات، تحفظينه عندك للرجوع إليه.</p><div class="row"><button class="btn y" id="pdfBtn" ${dl?'':'hidden'}>تحميل التقرير PDF</button><button class="btn sm ghost" data-go="setup-edit">ملف الطفل</button></div><p class="sub" id="pdfNote" style="font-size:.84rem" ${dl===null?'':'hidden'}>تحميل التقرير غير متاح في هذه الشاشة. افتحي الرابط من متصفح الجوال أو الكمبيوتر لتحميله.</p></section>`;
@@ -705,7 +707,7 @@ async function buildPdf(k){
   y+=bh+50;
 
   const prog=new Set(k.log.map(x=>x.s)).size,bad=earned(k).map(b=>b.n);
-  ctx.fillStyle='#FDF3D6';const nl=[`تقدّم ${k.name} مستوى أو أكثر في ${ar(prog)} مهارة منذ بداية المتابعة.`,`الشارات: ${bad.length?bad.join('، '):'لم يحصل على شارة بعد، وكل محاولة تقرّبه منها.'}`];
+  ctx.fillStyle='#FDF3D6';const nl=[`تقدّم ${k.name} مستوى أو أكثر في ${ar(prog)} مهارة منذ بداية المتابعة.`,(()=>{const M=monthInfo(k);return `مهارة شهر ${M.B.month}: ${M.B.skill}، ${M.n===4?'أتقنها وحصل على وسام الشهر.':'أنجز '+ar(M.n)+' من ٤ مراحل.'}`})(),(()=>{const M=monthInfo(k);return `أوسمة مهارة الشهر: ${M.medals.length?M.medals.join('، '):'لم يحصل على وسام بعد.'}`})(),`الشارات: ${bad.length?bad.join('، '):'لم يحصل على شارة بعد، وكل محاولة تقرّبه منها.'}`];
   font(600,26);const nlines=nl.flatMap(t=>wrap(t,PW-2*M-60));const nh=nlines.length*40+40;rr(M,y,PW-2*M,nh,20);ctx.fill();
   ctx.fillStyle=C.navy;nlines.forEach((l,i)=>text(l,R-30,y+52+i*40));y+=nh+60;
 
