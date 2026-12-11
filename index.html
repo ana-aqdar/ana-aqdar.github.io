@@ -278,6 +278,10 @@ const W=[
 ];
 const LV=["","يحتاج إلى مساعدة كاملة","يستطيع بمساعدة وتوجيه","يستطيع مع تذكير بسيط","يستطيع باستقلالية"];
 const LVS=["","مساعدة كاملة","بمساعدة وتوجيه","مع تذكير","باستقلالية"];
+const LVF=["","تحتاج إلى مساعدة كاملة","تستطيع بمساعدة وتوجيه","تستطيع مع تذكير بسيط","تستطيع باستقلالية"];
+const isF=()=>{const k=kid();return !!(k&&k.g==='f')};
+const g=(m,f)=>isF()?f:m;
+const lvT=()=>isF()?LVF:LV;
 
 const DAILY=[{id:'d1',t:'أغسل يدي بنفسي',sk:'0-0'},{id:'d2',t:'أرتب ألعابي بعد اللعب',sk:'2-0'},{id:'d3',t:'أرتدي حذائي بنفسي',sk:'0-7'}];
 const WEEKLY=[{id:'w1',t:'أجهز حقيبتي',sk:'3-3'},{id:'w2',t:'أتناول وجبتي باستقلالية',sk:'1-0'},{id:'w3',t:'أعتني بأغراضي الشخصية',sk:'3-0'}];
@@ -294,12 +298,13 @@ const SIT=[
 
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const MSG='كل خطوة صغيرة يخطوها طفلك هذا الشهر تقرّبه من إتقان المهارة وحده، فاحتفلي بالمحاولة قبل النتيجة.';
+const MSG_F='كل خطوة صغيرة تخطوها طفلتك هذا الشهر تقرّبها من إتقان المهارة وحدها، فاحتفلي بالمحاولة قبل النتيجة.';
 /* the month is one skill taken through the four levels, one stage per week */
 const STAGES=[
-{t:'أشاهد وأتعلم',lv:'يحتاج إلى مساعدة كاملة',d:'اعرضي المهارة أمام طفلك ببطء وسمّي كل خطوة، وجرّبا النشاط المنزلي معًا مرة أو مرتين.'},
-{t:'نفعلها معًا',lv:'يستطيع بمساعدة وتوجيه',d:'نفّذا المهارة معًا كل يوم: خطوة منك وخطوة منه، وامدحي كل محاولة.'},
-{t:'أحاول وأمي قريبة',lv:'يستطيع مع تذكير بسيط',d:'دعيه يبدأ وحده، وتدخّلي فقط في الخطوة الصعبة أو بكلمة تذكير واحدة.'},
-{t:'أنا أقدر وحدي',lv:'يستطيع باستقلالية',d:'يطبّق المهارة وحده كل يوم وأنتِ تشجعينه من بعيد، وفي آخر الأسبوع احتفلا بوسام الشهر.'}];
+{t:'أشاهد وأتعلم',lv:'يحتاج إلى مساعدة كاملة',d:'اعرضي المهارة أمام طفلك ببطء وسمّي كل خطوة، وجرّبا النشاط المنزلي معًا مرة أو مرتين.',df:'اعرضي المهارة أمام طفلتك ببطء وسمّي كل خطوة، وجرّبا النشاط المنزلي معًا مرة أو مرتين.'},
+{t:'نفعلها معًا',lv:'يستطيع بمساعدة وتوجيه',d:'نفّذا المهارة معًا كل يوم: خطوة منك وخطوة منه، وامدحي كل محاولة.',df:'نفّذا المهارة معًا كل يوم: خطوة منك وخطوة منها، وامدحي كل محاولة.'},
+{t:'أحاول وأمي قريبة',lv:'يستطيع مع تذكير بسيط',d:'دعيه يبدأ وحده، وتدخّلي فقط في الخطوة الصعبة أو بكلمة تذكير واحدة.',df:'دعيها تبدأ وحدها، وتدخّلي فقط في الخطوة الصعبة أو بكلمة تذكير واحدة.'},
+{t:'أنا أقدر وحدي',lv:'يستطيع باستقلالية',d:'يطبّق المهارة وحده كل يوم وأنتِ تشجعينه من بعيد، وفي آخر الأسبوع احتفلا بوسام الشهر.',df:'تطبّق المهارة وحدها كل يوم وأنتِ تشجعينها من بعيد، وفي آخر الأسبوع احتفلا بوسام الشهر.'}];
 const ORD=['الأول','الثاني','الثالث','الرابع'];
 /* key = month index (0 = January). July and August share the summer skill. */
 const PLAN={
@@ -350,17 +355,17 @@ guide:['حافظي على روتين يومي بسيط في الإجازة.','ن
 };
 PLAN[7]=PLAN[6];
 const ORDER=[11,0,1,2,3,4,5,6];
-function bridgeNow(){const d=new Date(),m=d.getMonth();return Object.assign({month:MONTHS[m],mi:m,key:`${d.getFullYear()}-${m}`,msg:MSG},PLAN[m])}
+function bridgeNow(){const d=new Date(),m=d.getMonth();return Object.assign({month:MONTHS[m],mi:m,key:`${d.getFullYear()}-${m}`,msg:g(MSG,MSG_F)},PLAN[m])}
 
 const BADGES=[
-{n:'بطل النظافة',c:'var(--blue)',w:0,d:'٣ مهارات باستقلالية في عالم أعتني بنفسي'},
-{n:'بطل الترتيب',c:'var(--mint)',w:2,d:'٣ مهارات باستقلالية في عالم أرتب عالمي'},
-{n:'نجم المائدة',c:'var(--coral)',w:1,d:'٣ مهارات باستقلالية في عالم مائدتي مسؤوليتي'},
-{n:'المستعد الصغير',c:'#E0A92C',w:3,d:'٣ مهارات باستقلالية في عالم أستعد بنفسي'},
-{n:'بطل الاعتماد على النفس',c:'var(--plum)',w:4,d:'٣ مهارات باستقلالية في عالم أعتمد على نفسي'},
-{n:'صديق متعاون',c:'var(--mint)',w:7,d:'٣ مهارات باستقلالية في عالم أتعاون وأشارك'},
-{n:'بطل المحاولة',c:'var(--coral)',ch:5,d:'إنجاز ٥ تحديات'},
-{n:'نجم المسؤولية',c:'var(--blue)',any:10,d:'١٠ مهارات بتذكير بسيط أو باستقلالية'}
+{n:'بطل النظافة',nf:'بطلة النظافة',c:'var(--blue)',w:0,d:'٣ مهارات باستقلالية في عالم أعتني بنفسي'},
+{n:'بطل الترتيب',nf:'بطلة الترتيب',c:'var(--mint)',w:2,d:'٣ مهارات باستقلالية في عالم أرتب عالمي'},
+{n:'نجم المائدة',nf:'نجمة المائدة',c:'var(--coral)',w:1,d:'٣ مهارات باستقلالية في عالم مائدتي مسؤوليتي'},
+{n:'المستعد الصغير',nf:'المستعدة الصغيرة',c:'#E0A92C',w:3,d:'٣ مهارات باستقلالية في عالم أستعد بنفسي'},
+{n:'بطل الاعتماد على النفس',nf:'بطلة الاعتماد على النفس',c:'var(--plum)',w:4,d:'٣ مهارات باستقلالية في عالم أعتمد على نفسي'},
+{n:'صديق متعاون',nf:'صديقة متعاونة',c:'var(--mint)',w:7,d:'٣ مهارات باستقلالية في عالم أتعاون وأشارك'},
+{n:'بطل المحاولة',nf:'بطلة المحاولة',c:'var(--coral)',ch:5,d:'إنجاز ٥ تحديات'},
+{n:'نجم المسؤولية',nf:'نجمة المسؤولية',c:'var(--blue)',any:10,d:'١٠ مهارات بتذكير بسيط أو باستقلالية'}
 ];
 
 /* ---------- state ---------- */
@@ -375,8 +380,8 @@ const wkey=()=>{const d=new Date();d.setDate(d.getDate()-d.getDay());return dkey
 const sname=k=>{const[a,b]=k.split('-').map(Number);return W[a].s[b]};
 const stars=k=>Object.keys(k.done||{}).length;
 
-function newKid(name,age,sample){
-  const k={id:'k'+Date.now(),name,age,start:dkey(),lv:{},focus:{},done:{},log:[],bridge:{}};
+function newKid(name,age,sample,sex){
+  const k={id:'k'+Date.now(),name,age,g:sex||'m',start:dkey(),lv:{},focus:{},done:{},log:[],bridge:{}};
   if(sample){
     Object.assign(k.lv,{'0-0':4,'0-1':4,'0-3':3,'0-7':2,'0-11':4,'1-0':4,'1-2':4,'1-7':3,'2-0':2,'2-3':3,'3-3':1,'3-4':2,'4-3':2,'5-7':4,'5-2':3,'7-1':2});
     k.focus={'0-7':1,'2-0':1,'3-3':1};
@@ -414,7 +419,7 @@ function worldStats(k,i){const n=W[i].s.length;let m=0,sum=0;W[i].s.forEach((_,j
 
 /* ---------- views ---------- */
 function vSetup(edit){
-  const k=edit?kid():null;let age=k?k.age:4;
+  const k=edit?kid():null;let age=k?k.age:4;let sex=k&&k.g?k.g:null;
   $('#view').innerHTML=`
   ${S.kids.length&&!edit?'':''}
   <section class="hero"><i class="dots"></i><i class="dots2"></i>
@@ -426,6 +431,7 @@ function vSetup(edit){
     <h2>${edit?'بيانات الطفل':'أنشئي ملف طفلك'}</h2>
     <div class="form">
       <label>اسم الطفل<input id="kname" maxlength="24" placeholder="مثال: ليان" value="${k?esc(k.name):''}"></label>
+      <div><b style="font-size:.92rem">الطفل</b><div class="ages" id="sexes" style="margin-top:6px"><button data-g="m" class="${sex==='m'?'on':''}">ولد</button><button data-g="f" class="${sex==='f'?'on':''}">بنت</button></div></div>
       <div><b style="font-size:.92rem">العمر</b><div class="ages" id="ages" style="margin-top:6px">${[3,4,5,6].map(a=>`<button data-age="${a}" class="${a===age?'on':''}">${ar(a)} سنوات</button>`).join('')}</div></div>
       <div class="row"><button class="btn" id="saveKid">${edit?'حفظ':'ابدئي الرحلة'}</button>${!edit?'<button class="btn ghost" id="sample">جرّبي بمثال جاهز</button>':''}${edit&&S.kids.length>1?'':''}</div>
       <p class="sub" style="font-size:.82rem">تُحفظ بيانات طفلك على هذا الجهاز فقط، ولا يراها أحد غيرك.</p>
@@ -434,14 +440,16 @@ function vSetup(edit){
   ${edit?`<section class="panel"><h3>أطفالي</h3><div class="row">${S.kids.map(x=>`<button class="btn sm ${x.id===S.cur?'':'ghost'}" data-kid="${x.id}">${esc(x.name)}</button>`).join('')}<button class="btn sm line" id="addKid">+ طفل آخر</button></div>
   <div class="row" style="margin-top:6px"><button class="btn sm line" id="delKid" style="color:var(--coral)">حذف ملف ${esc(k.name)}</button></div><div id="delConfirm"></div></section>`:''}
   `;
+  $('#sexes').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;sex=b.dataset.g;[...$('#sexes').children].forEach(x=>x.classList.toggle('on',x===b))};
   $('#ages').onclick=e=>{const b=e.target.closest('[data-age]');if(!b)return;age=+b.dataset.age;[...$('#ages').children].forEach(x=>x.classList.toggle('on',x===b))};
   $('#saveKid').onclick=()=>{const n=$('#kname').value.trim();if(!n){toast('اكتبي اسم الطفل أولًا');$('#kname').focus();return}
-    if(edit){k.name=n;k.age=age;save();toast('تم الحفظ');go('home')}else{newKid(n,age);go('home')}};
-  if(!edit)$('#sample').onclick=()=>{newKid('سارة (مثال)',5,true);go('home')};
+    if(!sex){toast('اختاري ولد أو بنت');return}
+    if(edit){k.name=n;k.age=age;k.g=sex;save();toast('تم الحفظ');go('home')}else{newKid(n,age,false,sex);go('home')}};
+  if(!edit)$('#sample').onclick=()=>{newKid('سارة (مثال)',5,true,'f');go('home')};
   if(edit){
     $('#addKid').onclick=()=>{S.cur=null;go('setup')};
     document.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.kid;save();go('home')});
-    $('#delKid').onclick=()=>{$('#delConfirm').innerHTML=`<div class="note" style="margin-top:8px">سيُحذف ملف ${esc(k.name)} وكل تقدمه من هذا الجهاز. <div class="row" style="margin-top:8px"><button class="btn sm" id="yesDel" style="background:var(--coral)">نعم، احذفي</button><button class="btn sm ghost" id="noDel">إلغاء</button></div></div>`;
+    $('#delKid').onclick=()=>{$('#delConfirm').innerHTML=`<div class="note" style="margin-top:8px">سيُحذف ملف ${esc(k.name)} وكل ${g('تقدمه','تقدمها')} من هذا الجهاز. <div class="row" style="margin-top:8px"><button class="btn sm" id="yesDel" style="background:var(--coral)">نعم، احذفي</button><button class="btn sm ghost" id="noDel">إلغاء</button></div></div>`;
       $('#noDel').onclick=()=>$('#delConfirm').innerHTML='';
       $('#yesDel').onclick=()=>{S.kids=S.kids.filter(x=>x.id!==k.id);S.cur=S.kids[0]?S.kids[0].id:null;save();go(S.cur?'home':'setup')}};
   }
@@ -464,11 +472,11 @@ function vHome(){
   ${k.sample?`<div class="note">هذا ملف تجريبي ببيانات مثال لتري كيف تعمل المنصة. <button class="btn sm" id="realKid" style="margin-top:8px">أنشئي ملف طفلك الحقيقي</button></div>`:''}
   <section class="hero"><i class="dots"></i><i class="dots2"></i>
     <span class="eyebrow" style="color:#F6C343">رحلة ${esc(k.name)} نحو الاستقلالية</span>
-    <h1>${esc(k.name)} يقدر!</h1>
+    <h1>${esc(k.name)} ${g('يقدر','تقدر')}!</h1>
     <p>كل محاولة خطوة. اختاري عالمًا لتتدربا عليه اليوم، أو أنجزا تحدي اليوم معًا.</p>
     <div class="hero-stats">
       <div class="hstat"><b>${ar(st)}</b><small>نجمة</small></div>
-      <div class="hstat"><b>${ar(mast)}</b><small>مهارة أتقنها</small></div>
+      <div class="hstat"><b>${ar(mast)}</b><small>مهارة ${g('أتقنها','أتقنتها')}</small></div>
       <div class="hstat"><b>${ar(earned(k).length)}</b><small>شارة</small></div>
     </div>
   </section>
@@ -476,12 +484,12 @@ function vHome(){
   <section class="panel">
     <div class="today"><div class="bigstar">${STAR}</div><div>
       <span class="eyebrow">تحدي اليوم</span>
-      <h3>${today.length?esc(today[0].t):`أنجز ${esc(k.name)} تحديات اليوم كلها`}</h3>
+      <h3>${today.length?esc(today[0].t):`${g('أنجز','أنجزت')} ${esc(k.name)} تحديات اليوم كلها`}</h3>
     </div></div>
     <div class="row"><button class="btn y" data-go="challenges">${today.length?'إلى التحديات':'عرض التحديات'}</button>${today.length?`<button class="btn ghost" data-coach="${today[0].sk}">كيف أدرّبه؟</button>`:''}</div>
   </section>
 
-  ${sug?`<section class="panel"><span class="eyebrow">مهارة مقترحة لليوم</span><h3>${esc(sname(sug))}</h3><p class="sub">من عالم ${esc(W[+sug.split('-')[0]].n)} · المستوى الحالي: ${k.lv[sug]?LV[k.lv[sug]]:'لم يُقيَّم بعد'}</p><div class="row"><button class="btn sm" data-coach="${sug}">دليل التدريب</button></div></section>`:''}
+  ${sug?`<section class="panel"><span class="eyebrow">مهارة مقترحة لليوم</span><h3>${esc(sname(sug))}</h3><p class="sub">من عالم ${esc(W[+sug.split('-')[0]].n)} · المستوى الحالي: ${k.lv[sug]?lvT()[k.lv[sug]]:'لم يُقيَّم بعد'}</p><div class="row"><button class="btn sm" data-coach="${sug}">دليل التدريب</button></div></section>`:''}
 
   <section>
     <div class="row" style="justify-content:space-between"><h2>عوالم الاستقلالية</h2><button class="btn sm ghost" data-go="worlds">الكل</button></div>
@@ -490,7 +498,7 @@ function vHome(){
 
   <section>
     <h2>خطة ${esc(k.name)}</h2>
-    ${focus.length?`<div class="taglist">${focus.map(s=>`<button class="tag" style="border:0" data-coach="${s}">${esc(sname(s))}</button>`).join('')}</div>`:`<p class="empty">اضغطي النجمة بجانب أي مهارة داخل العوالم لتضيفيها إلى خطة طفلك.</p>`}
+    ${focus.length?`<div class="taglist">${focus.map(s=>`<button class="tag" style="border:0" data-coach="${s}">${esc(sname(s))}</button>`).join('')}</div>`:`<p class="empty">اضغطي النجمة بجانب أي مهارة داخل العوالم لتضيفيها إلى خطة ${g('طفلك','طفلتك')}.</p>`}
   </section>
 
   <section class="panel" style="background:color-mix(in srgb,var(--blue) 10%,var(--surface))">
@@ -507,7 +515,7 @@ function wcard(k,i){const w=W[i],s=worldStats(k,i);
 
 function vWorlds(){
   const k=kid();
-  $('#view').innerHTML=`<section><h1>عوالم الاستقلالية</h1><p class="sub">ثمانية عوالم، في كل عالم مهارات يومية. يختار ${esc(k.name)} العالم الذي يحب أن يستكشفه اليوم.</p></section>
+  $('#view').innerHTML=`<section><h1>عوالم الاستقلالية</h1><p class="sub">ثمانية عوالم، في كل عالم مهارات يومية. ${g('يختار','تختار')} ${esc(k.name)} العالم الذي ${g('يحب أن يستكشفه','تحب أن تستكشفه')} اليوم.</p></section>
   <div class="worlds">${W.map((w,i)=>wcard(k,i)).join('')}</div>`;
 }
 
@@ -519,7 +527,7 @@ function vWorld(i){
     <span class="ic">${svg(w.k)}</span><h1>عالم ${esc(w.n)}</h1><p class="sub" style="color:var(--ink)">${esc(w.goal)}</p>
     <div class="meter" style="height:10px"><i style="width:${s.pct}%"></i></div><small style="color:var(--muted)">${ar(s.m)} من ${ar(s.n)} مهارة باستقلالية</small>
   </section>
-  <div class="legend">${[1,2,3,4].map(l=>`<span><i style="background:var(--${['','coral','plum','blue','mint'][l]})"></i>${LV[l]}</span>`).join('')}</div>
+  <div class="legend">${[1,2,3,4].map(l=>`<span><i style="background:var(--${['','coral','plum','blue','mint'][l]})"></i>${lvT()[l]}</span>`).join('')}</div>
   <div class="skills">${w.s.map((sk,j)=>{const key=`${i}-${j}`,v=k.lv[key]||0;return `
     <div class="skill">
       <div class="skill-top"><p>${esc(sk)}</p><button class="pin ${k.focus[key]?'on':''}" data-pin="${key}" aria-label="أضيفي إلى خطة طفلي" aria-pressed="${!!k.focus[key]}"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>
@@ -538,7 +546,7 @@ function setLevel(key,l){
 function coach(key){
   const[i,j]=key.split('-').map(Number),w=W[i],s=w.s[j],steps=CUSTOM[s]||GEN(s),k=kid();
   sheet(esc(s),`
-  <div class="meta"><span>عالم ${esc(w.n)}</span><span>العمر التقريبي: ${w.age}</span>${k&&k.lv[key]?`<span>المستوى الآن: ${LV[k.lv[key]]}</span>`:''}</div>
+  <div class="meta"><span>عالم ${esc(w.n)}</span><span>العمر التقريبي: ${w.age}</span>${k&&k.lv[key]?`<span>المستوى الآن: ${lvT()[k.lv[key]]}</span>`:''}</div>
   <div class="blk"><h3>المهارة وأهميتها</h3><p>${esc(w.goal.replace(/\.$/,''))} من خلال مهارة «${esc(s)}». ${esc(w.why)}</p><p class="sub" style="font-size:.84rem">يختلف الأطفال في توقيت اكتساب المهارات، فالعمر هنا تقريبي وليس معيارًا للحكم على طفلك.</p></div>
   <div class="blk"><h3>الأدوات اللازمة</h3><p>${esc(w.tools)}</p></div>
   <div class="blk"><h3>خطوات التعليم بالتدرج</h3><ol class="steps">${steps.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol></div>
@@ -546,19 +554,19 @@ function coach(key){
   <div class="blk"><h3>أخطاء شائعة نتجنبها</h3><ul class="clean">${MIS.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
   <div class="blk"><h3>تقليل المساعدة تدريجيًا</h3><ul class="clean">${FADE.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
   <div class="blk"><h3>إذا رفض أو شعر بالإحباط</h3><ul class="clean">${REF.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-  ${k?`<div class="blk"><h3>سجّلي مستواه بعد التدريب</h3><div class="levels" id="sheetLv">${[1,2,3,4].map(l=>`<button class="lv l${l} ${k.lv[key]===l?'on':''}" data-l="${l}">${LVS[l]}</button>`).join('')}</div></div>`:''}
+  ${k?`<div class="blk"><h3>سجّلي ${g('مستواه','مستواها')} بعد التدريب</h3><div class="levels" id="sheetLv">${[1,2,3,4].map(l=>`<button class="lv l${l} ${k.lv[key]===l?'on':''}" data-l="${l}">${LVS[l]}</button>`).join('')}</div></div>`:''}
   `);
-  const g=$('#sheetLv');if(g)g.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setLevel(key,+b.dataset.l);[...g.children].forEach(x=>x.classList.toggle('on',+x.dataset.l===k.lv[key]));toast('تم تسجيل المستوى');render()};
+  const sl=$('#sheetLv');if(sl)sl.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setLevel(key,+b.dataset.l);[...sl.children].forEach(x=>x.classList.toggle('on',+x.dataset.l===k.lv[key]));toast('تم تسجيل المستوى');render()};
 }
 
 function vChallenges(){
   const k=kid(),dk=dkey(),wk=wkey(),sug=suggestion(k);
   const item=(c,key,sub)=>{const d=!!k.done[key];return `<div class="chal ${d?'done':''}"><div><div class="t">${esc(c.t)}</div><small>${sub}</small> <button class="back" style="display:inline;font-size:.82rem;padding:0" data-coach="${c.sk}">دليل الأم</button></div><button class="donebtn" data-done="${key}">${d?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg> أنجزه':'سجّلي الإنجاز'}</button></div>`};
   $('#view').innerHTML=`
-  <section><h1>تحديات أنا أقدر!</h1><p class="sub">عندما ينجز ${esc(k.name)} التحدي، سجّلي الإنجاز ليحصل على نجمته. التحديات اليومية تتجدد كل يوم، والأسبوعية كل أحد.</p></section>
-  <div class="panel" style="flex-direction:row;align-items:center;background:#F6C343;border:0;color:#1D2D5C"><div class="bigstar" style="background:#fff">${STAR}</div><div><b style="font-family:var(--f-display);font-size:1.6rem">${ar(stars(k))}</b> <span style="font-weight:700">نجمة جمعها ${esc(k.name)}</span></div></div>
+  <section><h1>تحديات أنا أقدر!</h1><p class="sub">عندما ${g('ينجز','تنجز')} ${esc(k.name)} التحدي، سجّلي الإنجاز ${g('ليحصل على نجمته','لتحصل على نجمتها')}. التحديات اليومية تتجدد كل يوم، والأسبوعية كل أحد.</p></section>
+  <div class="panel" style="flex-direction:row;align-items:center;background:#F6C343;border:0;color:#1D2D5C"><div class="bigstar" style="background:#fff">${STAR}</div><div><b style="font-family:var(--f-display);font-size:1.6rem">${ar(stars(k))}</b> <span style="font-weight:700">نجمة ${g('جمعها','جمعتها')} ${esc(k.name)}</span></div></div>
   <section><h2>تحديات اليوم</h2>${DAILY.map(c=>item(c,`d:${dk}:${c.id}`,'تحدٍّ يومي')).join('')}
-  ${sug?item({t:'أنا أقدر: '+sname(sug),sk:sug},`d:${dk}:s:${sug}`,'تحدٍّ إضافي من خطة طفلك'):''}</section>
+  ${sug?item({t:'أنا أقدر: '+sname(sug),sk:sug},`d:${dk}:s:${sug}`,'تحدٍّ إضافي من خطة '+g('طفلك','طفلتك')):''}</section>
   <section><h2>تحديات الأسبوع</h2>${WEEKLY.map(c=>item(c,`w:${wk}:${c.id}`,'تحدٍّ أسبوعي')).join('')}</section>`;
 }
 function toggleDone(key){
@@ -568,6 +576,7 @@ function toggleDone(key){
 }
 
 function earned(k){return BADGES.filter(b=>badgeProg(k,b).ok)}
+const bName=b=>isF()&&b.nf?b.nf:b.n;
 function badgeProg(k,b){
   if(b.w!==undefined){const m=W[b.w].s.filter((_,j)=>k.lv[`${b.w}-${j}`]===4).length;return{ok:m>=3,p:Math.min(m,3),of:3}}
   if(b.ch){const n=stars(k);return{ok:n>=b.ch,p:Math.min(n,b.ch),of:b.ch}}
@@ -576,8 +585,8 @@ function badgeProg(k,b){
 function vBadges(){
   const k=kid();
   $('#view').innerHTML=`<button class="back" data-go="home">→ الرئيسية</button>
-  <section><h1>ركن المكافآت والإنجازات</h1><p class="sub">نقدّر المحاولة والتقدم، ولا نقارن ${esc(k.name)} بغيره. كل شارة تحكي خطوة من رحلته.</p></section>
-  <div class="badges">${BADGES.map(b=>{const p=badgeProg(k,b);return `<div class="badge ${p.ok?'got':''}" style="--bc:${b.c}"><div class="medal">${STAR.replace('#1D2D5C',p.ok?'#fff':'currentColor')}</div><b>${b.n}</b><small>${b.d}</small><small style="font-weight:700;color:${p.ok?b.c:'var(--muted)'}">${p.ok?'حصل عليها':`${ar(p.p)} من ${ar(p.of)}`}</small></div>`}).join('')}</div>`;
+  <section><h1>ركن المكافآت والإنجازات</h1><p class="sub">نقدّر المحاولة والتقدم، ولا نقارن ${esc(k.name)} ${g('بغيره','بغيرها')}. كل شارة تحكي خطوة من ${g('رحلته','رحلتها')}.</p></section>
+  <div class="badges">${BADGES.map(b=>{const p=badgeProg(k,b);return `<div class="badge ${p.ok?'got':''}" style="--bc:${b.c}"><div class="medal">${STAR.replace('#1D2D5C',p.ok?'#fff':'currentColor')}</div><b>${bName(b)}</b><small>${b.d}</small><small style="font-weight:700;color:${p.ok?b.c:'var(--muted)'}">${p.ok?g('حصل عليها','حصلت عليها'):`${ar(p.p)} من ${ar(p.of)}`}</small></div>`}).join('')}</div>`;
 }
 
 function vWhatif(){
@@ -594,19 +603,19 @@ function sit(i){const s=SIT[i];
 function weekNow(){return Math.min(3,Math.floor((new Date().getDate()-1)/7))}
 function monthState(k,B){k.month=k.month||{};return k.month[B.key]||[false,false,false,false]}
 function monthInfo(k){const B=bridgeNow(),st=monthState(k,B),n=st.filter(Boolean).length;const medals=Object.entries(k.month||{}).filter(([,v])=>v.every(Boolean)).map(([key])=>MONTHS[+key.split('-')[1]]+' '+ar(key.split('-')[0]));return{B,n,medals}}
-function monthLine(k){const B=bridgeNow(),st=monthState(k,B),n=st.filter(Boolean).length;return n===4?'حصل '+esc(k.name)+' على وسام هذا الشهر!':'أنجزتما '+ar(n)+' من ٤ مراحل.'}
+function monthLine(k){const B=bridgeNow(),st=monthState(k,B),n=st.filter(Boolean).length;return n===4?g('حصل ','حصلت ')+esc(k.name)+' على وسام هذا الشهر!':'أنجزتما '+ar(n)+' من ٤ مراحل.'}
 function vBridge(){
   const B=bridgeNow(),k=kid(),st=monthState(k,B),wk=weekNow(),done=st.filter(Boolean).length,full=done===4;
   const medals=Object.entries(k.month||{}).filter(([,v])=>v.every(Boolean)).map(([key])=>MONTHS[+key.split('-')[1]]);
   const stage=(x,i)=>{const d=st[i],cur=!d&&i===wk;return `<div class="stage ${d?'done':cur?'cur':''}">
     <div class="stage-top"><span class="snum">${d?'✓':ar(i+1)}</span><div style="flex:1;min-width:0"><small>الأسبوع ${ORD[i]}${cur?' · هذا الأسبوع':''}</small><h3>${x.t}</h3></div></div>
-    <p>${x.d}</p><p class="sub" style="font-size:.84rem">الهدف: ${x.lv}</p>
+    <p>${g(x.d,x.df)}</p><p class="sub" style="font-size:.84rem">الهدف: ${lvT()[i+1]}</p>
     <button class="btn sm ${d?'ghost':''}" data-stage="${i}">${d?'إلغاء الإتمام':'أتممنا هذه المرحلة'}</button></div>`};
   $('#view').innerHTML=`<button class="back" data-go="home">→ الرئيسية</button>
   <section class="whead" style="--wc:var(--blue);--wt:color-mix(in srgb,var(--blue) 13%,var(--surface))"><span class="eyebrow">مهارة شهر ${B.month}</span><h1>${B.skill}</h1>
-  <p class="sub" style="color:var(--ink)">مهارة واحدة يتقنها ${esc(k.name)} خطوة خطوة طوال الشهر، تختلف عن التحديات اليومية القصيرة: أسبوعًا بعد أسبوع تقلّ مساعدتك حتى يؤديها وحده، فيحصل على وسام الشهر.</p>
+  <p class="sub" style="color:var(--ink)">مهارة واحدة ${g('يتقنها','تتقنها')} ${esc(k.name)} خطوة خطوة طوال الشهر، تختلف عن التحديات اليومية القصيرة: أسبوعًا بعد أسبوع تقلّ مساعدتك حتى ${g('يؤديها وحده، فيحصل','تؤديها وحدها، فتحصل')} على وسام الشهر.</p>
   <div class="meter" style="height:10px"><i style="width:${done*25}%"></i></div><small style="color:var(--muted)">${ar(done)} من ٤ مراحل</small></section>
-  ${full?`<div class="medal-box"><div class="medal-big">${STAR}</div><div><b>وسام مهارة شهر ${B.month}</b><p>أتقن ${esc(k.name)} «${B.skill}» هذا الشهر. أحسنتما!</p></div></div>`:''}
+  ${full?`<div class="medal-box"><div class="medal-big">${STAR}</div><div><b>وسام مهارة شهر ${B.month}</b><p>${g('أتقن','أتقنت')} ${esc(k.name)} «${B.skill}» هذا الشهر. أحسنتما!</p></div></div>`:''}
   <div class="blk"><h3>تعريف المهارة</h3><p>${B.def}</p></div>
   <div class="blk"><h3>نشاط الشهر في البيت</h3><p>${B.act}</p></div>
   <section><h2>رحلة الشهر في أربعة أسابيع</h2><div class="stages">${STAGES.map(stage).join('')}</div></section>
@@ -626,16 +635,16 @@ function vCard(){
   $('#view').innerHTML=`
   <section><h1>بطاقة استقلالية ${esc(k.name)}</h1><p class="sub">${ar(k.age)} سنوات · المتابعة منذ ${sinceTxt}</p></section>
   <div class="statgrid">
-    <div class="stat s4"><b>${ar(by[4].length)}</b><small>أتقنها باستقلالية</small></div>
-    <div class="stat s3"><b>${ar(by[2].length+by[3].length)}</b><small>يتدرب عليها</small></div>
+    <div class="stat s4"><b>${ar(by[4].length)}</b><small>${g('أتقنها','أتقنتها')} باستقلالية</small></div>
+    <div class="stat s3"><b>${ar(by[2].length+by[3].length)}</b><small>${g('يتدرب','تتدرب')} عليها</small></div>
     <div class="stat s1"><b>${ar(by[1].length)}</b><small>تحتاج دعمًا إضافيًا</small></div>
-    <div class="stat sc"><b>${ar(stars(k))}</b><small>تحديًا أنجزه</small></div>
+    <div class="stat sc"><b>${ar(stars(k))}</b><small>تحديًا ${g('أنجزه','أنجزته')}</small></div>
   </div>
-  <div class="note">تقدّم ${esc(k.name)} مستوى أو أكثر في <b>${ar(new Set(k.log.map(x=>x.s)).size)}</b> مهارة منذ بداية المتابعة.</div>
-  ${(()=>{const M=monthInfo(k);return `<section class="panel"><span class="eyebrow">مهارة شهر ${M.B.month}</span><h3>${M.B.skill}</h3><div class="meter" style="height:10px;--wc:var(--blue)"><i style="width:${M.n*25}%"></i></div><p class="sub">${M.n===4?`أتقنها ${esc(k.name)} وحصل على وسام الشهر.`:`أنجز ${ar(M.n)} من ٤ مراحل.`}</p>${M.medals.length?`<div class="taglist">${M.medals.map(m=>`<span class="tag" style="background:#F6C343;color:#1D2D5C;font-weight:700">وسام ${m}</span>`).join("")}</div>`:`<p class="empty">لم يحصل على وسام شهر بعد.</p>`}<div class="row"><button class="btn sm ghost" data-go="bridge">افتحي مهارة الشهر</button></div></section>`})()}
+  <div class="note">${g('تقدّم','تقدّمت')} ${esc(k.name)} مستوى أو أكثر في <b>${ar(new Set(k.log.map(x=>x.s)).size)}</b> مهارة منذ بداية المتابعة.</div>
+  ${(()=>{const M=monthInfo(k);return `<section class="panel"><span class="eyebrow">مهارة شهر ${M.B.month}</span><h3>${M.B.skill}</h3><div class="meter" style="height:10px;--wc:var(--blue)"><i style="width:${M.n*25}%"></i></div><p class="sub">${M.n===4?`${g('أتقنها','أتقنتها')} ${esc(k.name)} ${g('وحصل','وحصلت')} على وسام الشهر.`:`${g('أنجز','أنجزت')} ${ar(M.n)} من ٤ مراحل.`}</p>${M.medals.length?`<div class="taglist">${M.medals.map(m=>`<span class="tag" style="background:#F6C343;color:#1D2D5C;font-weight:700">وسام ${m}</span>`).join("")}</div>`:`<p class="empty">${g('لم يحصل','لم تحصل')} على وسام شهر بعد.</p>`}<div class="row"><button class="btn sm ghost" data-go="bridge">افتحي مهارة الشهر</button></div></section>`})()}
   <section class="panel"><h3>التقدم في كل عالم</h3>${W.map((w,i)=>{const s=worldStats(k,i);return `<div class="wbar" style="--wc:${w.c}"><span>${esc(w.n)}</span><div class="meter"><i style="width:${s.pct}%"></i></div><em>${ar(s.pct)}٪</em></div>`}).join('')}</section>
-  ${grp('أتقنها','var(--mint)',by[4])}${grp('يتدرب عليها','var(--blue)',[...by[3],...by[2]])}${grp('تحتاج دعمًا إضافيًا','var(--coral)',by[1])}
-  <section class="panel" style="background:color-mix(in srgb,var(--yellow) 16%,var(--surface))"><h3>تقرير ${esc(k.name)}</h3><p class="sub">تقرير مختصر بصيغة PDF فيه مستوى طفلك في كل مهارة وتقدمه في العوالم والتحديات والشارات، تحفظينه عندك للرجوع إليه.</p><div class="row"><button class="btn y" id="pdfBtn" ${dl?'':'hidden'}>تحميل التقرير PDF</button><button class="btn sm ghost" data-go="setup-edit">ملف الطفل</button></div><p class="sub" id="pdfNote" style="font-size:.84rem" ${dl===null?'':'hidden'}>تحميل التقرير غير متاح في هذه الشاشة. افتحي الرابط من متصفح الجوال أو الكمبيوتر لتحميله.</p></section>`;
+  ${grp(g('أتقنها','أتقنتها'),'var(--mint)',by[4])}${grp(g('يتدرب عليها','تتدرب عليها'),'var(--blue)',[...by[3],...by[2]])}${grp('تحتاج دعمًا إضافيًا','var(--coral)',by[1])}
+  <section class="panel" style="background:color-mix(in srgb,var(--yellow) 16%,var(--surface))"><h3>تقرير ${esc(k.name)}</h3><p class="sub">تقرير مختصر بصيغة PDF فيه مستوى ${g('طفلك','طفلتك')} في كل مهارة ${g('وتقدمه','وتقدمها')} في العوالم والتحديات والشارات، تحفظينه عندك للرجوع إليه.</p><div class="row"><button class="btn y" id="pdfBtn" ${dl?'':'hidden'}>تحميل التقرير PDF</button><button class="btn sm ghost" data-go="setup-edit">ملف الطفل</button></div><p class="sub" id="pdfNote" style="font-size:.84rem" ${dl===null?'':'hidden'}>تحميل التقرير غير متاح في هذه الشاشة. افتحي الرابط من متصفح الجوال أو الكمبيوتر لتحميله.</p></section>`;
   const pb=$('#pdfBtn');if(pb)pb.onclick=()=>downloadReport(k,pb);
 }
 
@@ -700,14 +709,14 @@ async function buildPdf(k){
   ctx.fillStyle=C.ink;font(800,52,FD);text(k.name,R,y);y+=52;
   ctx.fillStyle=C.muted;font(500,26);text(`العمر: ${ar(k.age)} سنوات  ·  تاريخ التقرير: ${today}  ·  بداية المتابعة: ${since}`,R,y);y+=60;
 
-  const stats=[[by[4].length,'أتقنها باستقلالية',C.mint],[by[3].length+by[2].length,'يتدرب عليها',C.blue],[by[1].length,'تحتاج دعمًا إضافيًا',C.coral],[stars(k),'تحديًا أنجزه',C.gold]];
+  const stats=[[by[4].length,g('أتقنها باستقلالية','أتقنتها باستقلالية'),C.mint],[by[3].length+by[2].length,g('يتدرب عليها','تتدرب عليها'),C.blue],[by[1].length,'تحتاج دعمًا إضافيًا',C.coral],[stars(k),'تحديًا أنجزه',C.gold]];
   const gap=24,bw=(PW-2*M-3*gap)/4,bh=150;
   stats.forEach(([n,l,c],i)=>{const x=R-bw-i*(bw+gap);ctx.fillStyle=C.soft;rr(x,y,bw,bh,22);ctx.fill();ctx.fillStyle=c;rr(x+bw-10,y+20,10,bh-40,5);ctx.fill();
     ctx.fillStyle=c;font(800,68,FD);text(ar(n),x+bw-32,y+82);ctx.fillStyle=C.ink;font(600,24);text(l,x+bw-32,y+124)});
   y+=bh+50;
 
-  const prog=new Set(k.log.map(x=>x.s)).size,bad=earned(k).map(b=>b.n);
-  ctx.fillStyle='#FDF3D6';const nl=[`تقدّم ${k.name} مستوى أو أكثر في ${ar(prog)} مهارة منذ بداية المتابعة.`,(()=>{const M=monthInfo(k);return `مهارة شهر ${M.B.month}: ${M.B.skill}، ${M.n===4?'أتقنها وحصل على وسام الشهر.':'أنجز '+ar(M.n)+' من ٤ مراحل.'}`})(),(()=>{const M=monthInfo(k);return `أوسمة مهارة الشهر: ${M.medals.length?M.medals.join('، '):'لم يحصل على وسام بعد.'}`})(),`الشارات: ${bad.length?bad.join('، '):'لم يحصل على شارة بعد، وكل محاولة تقرّبه منها.'}`];
+  const prog=new Set(k.log.map(x=>x.s)).size,bad=earned(k).map(bName);
+  ctx.fillStyle='#FDF3D6';const nl=[`${g('تقدّم','تقدّمت')} ${k.name} مستوى أو أكثر في ${ar(prog)} مهارة منذ بداية المتابعة.`,(()=>{const M=monthInfo(k);return `مهارة شهر ${M.B.month}: ${M.B.skill}، ${M.n===4?g('أتقنها وحصل على وسام الشهر.','أتقنتها وحصلت على وسام الشهر.'):g('أنجز ','أنجزت ')+ar(M.n)+' من ٤ مراحل.'}`})(),(()=>{const M=monthInfo(k);return `أوسمة مهارة الشهر: ${M.medals.length?M.medals.join('، '):g('لم يحصل على وسام بعد.','لم تحصل على وسام بعد.')}`})(),`الشارات: ${bad.length?bad.join('، '):g('لم يحصل على شارة بعد، وكل محاولة تقرّبه منها.','لم تحصل على شارة بعد، وكل محاولة تقرّبها منها.')}`];
   font(600,26);const nlines=nl.flatMap(t=>wrap(t,PW-2*M-60));const nh=nlines.length*40+40;rr(M,y,PW-2*M,nh,20);ctx.fill();
   ctx.fillStyle=C.navy;nlines.forEach((l,i)=>text(l,R-30,y+52+i*40));y+=nh+60;
 
@@ -718,7 +727,7 @@ async function buildPdf(k){
     ctx.fillStyle=C.muted;font(700,26);text(`${ar(s.pct)}٪`,M,y,'left');y+=58});
   y+=30;
 
-  const groups=[[4,'يستطيع باستقلالية',C.mint],[3,'يستطيع مع تذكير بسيط',C.blue],[2,'يستطيع بمساعدة وتوجيه',C.plum],[1,'يحتاج إلى مساعدة كاملة',C.coral]];
+  const groups=[[4,lvT()[4],C.mint],[3,lvT()[3],C.blue],[2,lvT()[2],C.plum],[1,lvT()[1],C.coral]];
   groups.forEach(([l,t,c])=>{
     heading(`${t} (${ar(by[l].length)})`,c);
     font(400,25);
@@ -732,7 +741,7 @@ async function buildPdf(k){
     y+=34;
   });
 
-  need(150);ctx.fillStyle=C.soft;font(500,24);const tip=wrap('نصيحة: ركّزي هذا الأسبوع على مهارة واحدة من المهارات التي يتدرب عليها، وامدحي المحاولة قبل النتيجة.',PW-2*M-60);
+  need(150);ctx.fillStyle=C.soft;font(500,24);const tip=wrap('نصيحة: ركّزي هذا الأسبوع على مهارة واحدة من المهارات التي '+g('يتدرب','تتدرب')+' عليها، وامدحي المحاولة قبل النتيجة.',PW-2*M-60);
   const th=tip.length*36+36;rr(M,y,PW-2*M,th,20);ctx.fill();ctx.fillStyle=C.navy;tip.forEach((l,i)=>text(l,R-30,y+46+i*36));
 
   pages.forEach((cv,i)=>{const c=cv.getContext('2d');c.direction='rtl';c.fillStyle=C.line;c.fillRect(M,FOOT,PW-2*M,2);c.fillStyle=C.muted;c.font=`500 22px ${FB}`;c.textAlign='right';c.fillText('المعلمة: رغد الأحمدي · مدارس الأندلس العالمية · فرع أبحر',R,FOOT+44);c.textAlign='left';c.fillText(`صفحة ${ar(i+1)} من ${ar(pages.length)}`,M,FOOT+44)});
@@ -768,7 +777,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.go){closeSheet();go(t.dataset.go)}
   else if(t.dataset.coach)coach(t.dataset.coach);
   else if(t.dataset.lv){setLevel(t.dataset.lv,+t.dataset.l);render()}
-  else if(t.dataset.pin){const k=kid(),p=t.dataset.pin;if(k.focus[p])delete k.focus[p];else{k.focus[p]=1;toast('أُضيفت إلى خطة طفلك')}save();render()}
+  else if(t.dataset.pin){const k=kid(),p=t.dataset.pin;if(k.focus[p])delete k.focus[p];else{k.focus[p]=1;toast('أُضيفت إلى خطة '+g('طفلك','طفلتك'))}save();render()}
   else if(t.dataset.done){toggleDone(t.dataset.done);render()}
   else if(t.dataset.sit)sit(+t.dataset.sit);
 });
