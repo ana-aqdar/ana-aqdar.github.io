@@ -165,6 +165,20 @@ section{display:flex;flex-direction:column;gap:12px}
 .track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .track button{border:1.5px dashed var(--line);background:transparent;border-radius:12px;aspect-ratio:1;display:grid;place-items:center;font-size:.72rem;font-weight:700;color:var(--muted);max-width:100%;padding:0}
 .track button.on{background:#F6C343;border:0;color:#1D2D5C}
+.stages{display:flex;flex-direction:column;gap:10px}
+.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.stage.cur{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+.stage.done{background:color-mix(in srgb,var(--mint) 12%,var(--surface));border-color:color-mix(in srgb,var(--mint) 45%,var(--line))}
+.stage-top{display:flex;gap:12px;align-items:center;width:100%}
+.stage-top small{color:var(--muted);font-weight:600}
+.snum{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;font-family:var(--f-display);flex-shrink:0}
+.stage.cur .snum{background:var(--blue);color:var(--on-accent)}
+.stage.done .snum{background:var(--mint);color:var(--on-accent)}
+.medal-box{display:flex;gap:14px;align-items:center;background:#F6C343;color:#1D2D5C;border-radius:20px;padding:16px}
+.medal-box b{font-family:var(--f-display);font-size:1.2rem}
+.medal-box p{color:#1D2D5C}
+.medal-big{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;flex-shrink:0}
+.medal-big svg{width:34px;height:34px}
 .note{background:color-mix(in srgb,var(--yellow) 22%,var(--surface));border-radius:16px;padding:14px;font-size:.92rem}
 ul.clean{margin:0;padding-inline-start:1.2em;display:flex;flex-direction:column;gap:6px}
 ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:s}
@@ -279,21 +293,28 @@ const SIT=[
 ];
 
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const MSG='شكرًا لأنكم شركاؤنا. ما يتدرب عليه طفلكم في البيت هذا الشهر يكمل ما نعمل عليه في الفصل، وكل خطوة صغيرة منه تستحق الاحتفال.';
+const MSG='كل خطوة صغيرة يخطوها طفلك هذا الشهر تقرّبه من إتقان المهارة وحده، فاحتفلي بالمحاولة قبل النتيجة.';
+/* the month is one skill taken through the four levels, one stage per week */
+const STAGES=[
+{t:'أشاهد وأتعلم',lv:'يحتاج إلى مساعدة كاملة',d:'اعرضي المهارة أمام طفلك ببطء وسمّي كل خطوة، وجرّبا النشاط المنزلي معًا مرة أو مرتين.'},
+{t:'نفعلها معًا',lv:'يستطيع بمساعدة وتوجيه',d:'نفّذا المهارة معًا كل يوم: خطوة منك وخطوة منه، وامدحي كل محاولة.'},
+{t:'أحاول وأمي قريبة',lv:'يستطيع مع تذكير بسيط',d:'دعيه يبدأ وحده، وتدخّلي فقط في الخطوة الصعبة أو بكلمة تذكير واحدة.'},
+{t:'أنا أقدر وحدي',lv:'يستطيع باستقلالية',d:'يطبّق المهارة وحده كل يوم وأنتِ تشجعينه من بعيد، وفي آخر الأسبوع احتفلا بوسام الشهر.'}];
+const ORD=['الأول','الثاني','الثالث','الرابع'];
 /* key = month index (0 = January). July and August share the summer skill. */
 const PLAN={
 8:{skill:'التعرف على أغراضي الشخصية',track:'تعرّف على أغراضه وميّزها عن أغراض غيره',
 def:'أن يميّز الطفل حقيبته وعلبة طعامه وزجاجة مائه وملابسه عن أغراض غيره، وهي أول خطوة ليعتني بها ويتذكرها.',
 act:'«علامتي الخاصة»: اختاري مع طفلك ملصقًا أو لونًا يحبه، وضعيه على كل أغراضه. العبا لعبة «أين أغراضي؟» بخلط أغراضه مع أغراض إخوته ليجدها بنفسه.',
-guide:['ابدئي بثلاثة أغراض فقط.','استخدمي العلامة نفسها في البيت والروضة.','اسأليه قبل الخروج: «أين علبة طعامك؟» بدل أن تحضريها له.']},
+guide:['ابدئي بثلاثة أغراض فقط.','استخدمي العلامة نفسها على كل أغراضه.','اسأليه قبل الخروج: «أين علبة طعامك؟» بدل أن تحضريها له.']},
 9:{skill:'غسل اليدين باستقلالية',track:'غسل يديه بنفسه قبل الأكل أو بعد الحمام',
 def:'أن يغسل الطفل يديه بالماء والصابون ويجففهما بنفسه، في الأوقات المهمة: قبل الأكل، بعد الحمام، وبعد اللعب.',
 act:'«أغنية الصابون»: اختارا معًا أغنية قصيرة مدتها نحو ٢٠ ثانية يفرك يديه طوالها. ألصقي بجانب المغسلة صورًا لخطوات الغسل.',
 guide:['ضعي كرسي درج آمن والصابون والمنشفة في متناوله.','ذكّريه بالموعد لا بالخطوات: «حان وقت الأكل».','امدحي الفرك بين الأصابع لأنه أكثر ما ينساه الأطفال.']},
 10:{skill:'الاعتماد على النفس في ترتيب الأغراض الشخصية',track:'أعاد أغراضه إلى مكانها بنفسه',
-def:'أن يعرف الطفل أغراضه الشخصية (الحقيبة، علبة الطعام، الحذاء، المعطف) ويعيد كل غرض إلى مكانه بعد استخدامه، في البيت كما يفعل في الروضة.',
+def:'أن يعرف الطفل أغراضه الشخصية (الحقيبة، علبة الطعام، الحذاء، المعطف) ويعيد كل غرض إلى مكانه بعد استخدامه.',
 act:'«ركن أغراضي»: خصصي مع طفلك ركنًا منخفضًا عند الباب، فيه علّاقة للحقيبة والمعطف ورف للحذاء، وألصقي فوق كل مكان صورة الغرض. عند العودة من الروضة يعيد كل غرض إلى صورته.',
-guide:['ابدئي بغرضين فقط ثم زيدي.','اتبعي نفس الكلمات التي تستخدمها المعلمة: «كل شيء يرجع لبيته».','اجعلي العودة إلى المكان أول خطوة بعد دخول البيت كل يوم.','امدحي الترتيب لا الكمال.']},
+guide:['ابدئي بغرضين فقط ثم زيدي.','استخدمي عبارة ثابتة: «كل شيء يرجع لبيته».','اجعلي العودة إلى المكان أول خطوة بعد دخول البيت كل يوم.','امدحي الترتيب لا الكمال.']},
 11:{skill:'تناول الطعام باستقلالية وتنظيف المكان',track:'أكل وجبته بنفسه ونظّف مكانه',
 def:'أن يأكل الطفل وجبته بالملعقة أو الشوكة دون إطعام، ثم يعيد أدواته ويمسح مكانه بعد الانتهاء.',
 act:'«مطعم البيت»: يختار طفلك بين صنفين لوجبته، ويأكل وحده، ثم يحمل صحنه إلى المطبخ ويمسح مكانه بقطعة قماش صغيرة خاصة به.',
@@ -473,9 +494,9 @@ function vHome(){
   </section>
 
   <section class="panel" style="background:color-mix(in srgb,var(--blue) 10%,var(--surface))">
-    <span class="eyebrow">جسر البيت والروضة</span>
-    <h3>مهارة شهر ${bridgeNow().month}: ${bridgeNow().skill}</h3>
-    <p class="sub">نشاط منزلي وبطاقة متابعة لأسبوع، تكمّل ما يتدرب عليه طفلك في الفصل.</p>
+    <span class="eyebrow">مهارة الشهر</span>
+    <h3>${bridgeNow().month}: ${bridgeNow().skill}</h3>
+    <p class="sub">رحلة من أربعة أسابيع لإتقان مهارة واحدة، من المشاهدة حتى «أنا أقدر وحدي»، وفي آخرها وسام الشهر. ${monthLine(k)}</p>
     <div class="row"><button class="btn sm" data-go="bridge">افتحي مهارة الشهر</button><button class="btn sm ghost" data-go="badges">ركن الشارات</button></div>
   </section>
   `;
@@ -570,17 +591,30 @@ function sit(i){const s=SIT[i];
   <div class="blk"><h3>عبارات تقولينها</h3>${s.say.map(x=>`<p class="say">${esc(x)}</p>`).join('')}</div>
   <div class="blk"><h3>تجنّبي</h3><p>${esc(s.avoid)}</p></div>`)}
 
+function weekNow(){return Math.min(3,Math.floor((new Date().getDate()-1)/7))}
+function monthState(k,B){k.month=k.month||{};return k.month[B.key]||[false,false,false,false]}
+function monthLine(k){const B=bridgeNow(),st=monthState(k,B),n=st.filter(Boolean).length;return n===4?'حصل '+esc(k.name)+' على وسام هذا الشهر!':'أنجزتما '+ar(n)+' من ٤ مراحل.'}
 function vBridge(){
-  const B=bridgeNow(),k=kid(),days=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],tr=k.bridge[B.key]||[];
+  const B=bridgeNow(),k=kid(),st=monthState(k,B),wk=weekNow(),done=st.filter(Boolean).length,full=done===4;
+  const medals=Object.entries(k.month||{}).filter(([,v])=>v.every(Boolean)).map(([key])=>MONTHS[+key.split('-')[1]]);
+  const stage=(x,i)=>{const d=st[i],cur=!d&&i===wk;return `<div class="stage ${d?'done':cur?'cur':''}">
+    <div class="stage-top"><span class="snum">${d?'✓':ar(i+1)}</span><div style="flex:1;min-width:0"><small>الأسبوع ${ORD[i]}${cur?' · هذا الأسبوع':''}</small><h3>${x.t}</h3></div></div>
+    <p>${x.d}</p><p class="sub" style="font-size:.84rem">الهدف: ${x.lv}</p>
+    <button class="btn sm ${d?'ghost':''}" data-stage="${i}">${d?'إلغاء الإتمام':'أتممنا هذه المرحلة'}</button></div>`};
   $('#view').innerHTML=`<button class="back" data-go="home">→ الرئيسية</button>
-  <section class="whead" style="--wc:var(--blue);--wt:color-mix(in srgb,var(--blue) 13%,var(--surface))"><span class="eyebrow">جسر البيت والروضة · مهارة شهر ${B.month}</span><h1>${B.skill}</h1></section>
+  <section class="whead" style="--wc:var(--blue);--wt:color-mix(in srgb,var(--blue) 13%,var(--surface))"><span class="eyebrow">مهارة شهر ${B.month}</span><h1>${B.skill}</h1>
+  <p class="sub" style="color:var(--ink)">مهارة واحدة يتقنها ${esc(k.name)} خطوة خطوة طوال الشهر، تختلف عن التحديات اليومية القصيرة: أسبوعًا بعد أسبوع تقلّ مساعدتك حتى يؤديها وحده، فيحصل على وسام الشهر.</p>
+  <div class="meter" style="height:10px"><i style="width:${done*25}%"></i></div><small style="color:var(--muted)">${ar(done)} من ٤ مراحل</small></section>
+  ${full?`<div class="medal-box"><div class="medal-big">${STAR}</div><div><b>وسام مهارة شهر ${B.month}</b><p>أتقن ${esc(k.name)} «${B.skill}» هذا الشهر. أحسنتما!</p></div></div>`:''}
   <div class="blk"><h3>تعريف المهارة</h3><p>${B.def}</p></div>
-  <div class="blk"><h3>نشاط منزلي</h3><p>${B.act}</p></div>
+  <div class="blk"><h3>نشاط الشهر في البيت</h3><p>${B.act}</p></div>
+  <section><h2>رحلة الشهر في أربعة أسابيع</h2><div class="stages">${STAGES.map(stage).join('')}</div></section>
   <div class="blk"><h3>إرشادات التدريب</h3><ul class="clean">${B.guide.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <div class="blk"><h3>بطاقة المتابعة</h3><p class="sub">اضغطي على اليوم إذا ${B.track}.</p><div class="track" id="track">${days.map((d,i)=>`<button class="${tr.includes(i)?'on':''}" data-day="${i}">${d}</button>`).join('')}</div><small style="color:var(--muted)">${ar(tr.length)} من ٧ أيام</small></div>
-  <div class="note"><b>رسالة للأسرة</b><br>${B.msg}</div>
+  <div class="note"><b>تذكير لكِ</b><br>${B.msg}</div>
+  ${medals.length?`<div class="blk"><h3>أوسمة ${esc(k.name)}</h3><div class="taglist">${medals.map(m=>`<span class="tag" style="background:#F6C343;color:#1D2D5C;font-weight:700">وسام ${m}</span>`).join('')}</div></div>`:''}
   <div class="blk"><h3>مهارات العام</h3><p class="sub">تتغير مهارة الشهر تلقائيًا مع بداية كل شهر.</p><div class="taglist">${ORDER.map(m=>`<span class="tag" style="${m===B.mi||(B.mi===7&&m===6)?'background:var(--blue);color:var(--on-accent);font-weight:700':''}">${m===6?'الصيف':MONTHS[m]}: ${PLAN[m].skill}</span>`).join('')}</div></div>`;
-  $('#track').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;const i=+b.dataset.day;let t=k.bridge[B.key]||[];t=t.includes(i)?t.filter(x=>x!==i):[...t,i];k.bridge[B.key]=t;save();if(t.length===7)cheer('أسبوع كامل!');vBridge()};
+  document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{const i=+b.dataset.stage,v=monthState(k,B).slice();v[i]=!v[i];k.month[B.key]=v;save();
+    if(v[i]){if(v.every(Boolean))cheer('وسام الشهر!');else cheer('مرحلة جديدة!')}vBridge()});
 }
 
 function vCard(){
